@@ -263,6 +263,27 @@ in
 
   "Mod+Shift+C".action.center-column = { };
 
+  "Mod+Ctrl+BracketLeft".action.set-column-width = "33.33%";
+  # 隣の列がアプリの最小幅に達した場合も、残りの幅に収める。
+  "Mod+Ctrl+BracketRight".action.spawn-sh = ''
+    window=$(niri msg -j focused-window) || exit
+    id=$(printf '%s\n' "$window" | jq -er '.id') || exit
+    column=$(printf '%s\n' "$window" | jq -r '.layout.pos_in_scrolling_layout[0] // 0')
+    if [ "$column" -le 1 ]; then
+      niri msg action set-column-width '66.67%'
+      exit
+    fi
+
+    niri msg action set-column-width '50%' &&
+      niri msg action focus-column-left &&
+      niri msg action focus-window --id "$id" || exit
+    # 左の列がビューポートに戻ってから、niriに残り幅を計算させる。
+    sleep 0.35
+    if [ "$(niri msg -j focused-window | jq -r '.id')" = "$id" ]; then
+      niri msg action expand-column-to-available-width
+    fi
+  '';
+
   # Finer width adjustments.
   # This command can also:
   # * set width in pixels: "1000"
