@@ -11,7 +11,6 @@
     ../modules/apps/obs-studio.nix
     ../modules/apps/syncthing.nix
     ../modules/apps/tailscale.nix
-    ../modules/apps/wego.nix
     # keep-sorted end
   ];
 

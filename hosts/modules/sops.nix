@@ -9,7 +9,6 @@ in
     age.keyFile = "/home/satler/.config/sops/age/keys.txt";
 
     secrets = {
-      magit_token = { };
       latitude = { };
       longitude = { };
       irc_satler = {
@@ -17,17 +16,8 @@ in
       };
     };
 
-    templates.authinfo = {
-      # Emacs magit/forge
-      owner = "satler";
-      path = "/home/satler/.authinfo";
-      content = ''
-        machine api.github.com login satler-git^forge password ${config.sops.placeholder.magit_token}
-      '';
-    };
-
     templates.sunsetr-geo = {
-      # Emacs magit/forge
+      # sunsetr の日の出/日の入り計算用
       owner = "satler";
       path = "/home/satler/.config/sunsetr/geo.toml";
       content = ''
