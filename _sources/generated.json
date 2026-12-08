@@ -63,7 +63,7 @@
     },
     "yazi-plugins": {
         "cargoLock": null,
-        "date": "2026-11-10",
+        "date": "2026-12-07",
         "extract": null,
         "name": "yazi-plugins",
         "passthru": null,
@@ -75,11 +75,11 @@
             "name": null,
             "owner": "yazi-rs",
             "repo": "plugins",
-            "rev": "1ef5fe02a6122f8f3bb47a41056aab3f4b8598bf",
-            "sha256": "sha256-Nz6AvWAiwdmH2HJ2vA3rMfbDDHSkXG20Ml6vc5yrjRM=",
+            "rev": "bebf71320366393150774da8d497b34471599870",
+            "sha256": "sha256-kbK+i5d97iKc3IavyLqWlTaO4ZiaVBZpmPBqgx0Q+Qk=",
             "sparseCheckout": [],
             "type": "github"
         },
-        "version": "1ef5fe02a6122f8f3bb47a41056aab3f4b8598bf"
+        "version": "bebf71320366393150774da8d497b34471599870"
     }
 }
