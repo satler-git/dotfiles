@@ -4,7 +4,7 @@
   inputs = {
     # nixpkgs
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-25.05";
+    nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-26.11";
 
     # NixOS Modules
     home-manager = {
@@ -150,6 +150,10 @@
           takusu.overlays.default
           (final: _: {
             osu-lazer-bin = nix-gaming.packages.${final.stdenv.hostPlatform.system}.osu-lazer-bin;
+
+            # unstable の hadolint は新しい GHC の time/Cabal-syntax と非互換で
+            # ビルドできないため、ビルド済みの stable 版を使う。
+            hadolint = nixpkgs-stable.legacyPackages.${final.stdenv.hostPlatform.system}.hadolint;
           })
         ]
         ++ nixpkgs.lib.attrValues self.overlays;

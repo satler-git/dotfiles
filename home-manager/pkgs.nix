@@ -67,6 +67,7 @@ with pkgs;
   inkscape
 
   jq
+  jupyter
 
   # kicad
   # koreader
@@ -100,6 +101,7 @@ with pkgs;
   prismlauncher
   pympress
 
+  sage
   scribus
   # shotcut
   smartmontools
