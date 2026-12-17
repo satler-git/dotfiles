@@ -1,5 +1,61 @@
 { inputs }:
 {
+  # paseo-dsh-direct 0.3.x は DSH 0.3.x を要求する。nixpkgs の
+  # deepseek-harness はまだ 0.2.x なので、同じ Nix レシピのまま 0.3.0-rc.3 に上げる。
+  # DSH 0.3 と非互換だった dsh-codex-oauth は Web profile から削除済み。
+  # 上流が 0.3 系を nixpkgs に取り込んだらこの override を削除する。
+  deepseek-harness =
+    final: prev:
+    let
+      version = "0.3.0-rc.3";
+      src = final.fetchFromGitHub {
+        owner = "deepseek-ai";
+        repo = "deepseek-harness";
+        tag = "dsh-v${version}";
+        hash = "sha256-7Hud9gSpRY9ntWXSTL5y56EFHj96vzFbt6nlbefXVuA=";
+        leaveDotGit = true;
+        postFetch = ''
+          cd $out
+          git rev-parse HEAD > .git-commit
+          rm -rf .git
+        '';
+      };
+    in
+    {
+      deepseek-harness = prev.deepseek-harness.overrideAttrs (old: {
+        inherit version src;
+        pnpmDeps = final.fetchPnpmDeps {
+          pname = "deepseek-harness";
+          inherit version src;
+          pnpm = final.pnpm_11;
+          fetcherVersion = 4;
+          hash = "sha256-oevol6kvPwPsUuzVAzCaDhCf92OFB+hgJVa/0a/0GBg=";
+        };
+        # nixpkgs の expose-internals-profile-resolution.patch は 0.3 でも適用できる。
+        patches = old.patches;
+      });
+    };
+
+  # npm の paseo-dsh-direct@0.3.2 と同じコミットを固定する。
+  # npm の attestation (SLSA provenance) が指す gitHead と一致。
+  # 権限プリセットとプランモードは DSH のアクティブなターン中でも切り替えられる。
+  # 0.3.2 は設定変更全般を idle に限定していたので、上流修正までのパッチを当てる。
+  # 埋め込み bridge (generated-bridge.ts) もサービス側と一緒に生成済み。
+  paseo-dsh-direct = final: prev: {
+    paseo-dsh-direct = final.applyPatches {
+      name = "paseo-dsh-direct-0.3.2-permission-mid-turn";
+      src = prev.fetchFromGitHub {
+        owner = "Jecvay";
+        repo = "paseo-dsh-direct";
+        rev = "6271eb0384c06da2e6addd77c954623e3eacb8d3";
+        hash = "sha256-G5YNQuI4WsVdcM8hsyNwrEdmWzkD8L4HVhEHx3l5s3c=";
+      };
+      patches = [
+        ./patches/paseo-dsh-direct-0.3.2-permission-mid-turn.patch
+      ];
+    };
+  };
+
   stable =
     final: _:
     let

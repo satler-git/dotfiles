@@ -1,0 +1,221 @@
+diff --git a/server/dsh/service.test.ts b/server/dsh/service.test.ts
+index cc0784a..ca3a0d8 100644
+--- a/server/dsh/service.test.ts
++++ b/server/dsh/service.test.ts
+@@ -33,6 +33,7 @@ function fixture(
+     | "jobs"
+     | "goals"
+     | "schedule"
++    | "permissionPresets"
+   > = {},
+   mcpServers?: McpServerHandles,
+ ) {
+@@ -126,7 +127,7 @@ function fixture(
+     agentDefaultModel: { currentSelection: () => models },
+     sessionProjections: options.sessionProjections,
+     approval: {},
+-    permissionPresets: undefined,
++    permissionPresets: options.permissionPresets,
+     commands: options.commands,
+     jobs: "jobs" in options ? options.jobs : { list: () => [] },
+     goals: options.goals,
+@@ -410,6 +411,53 @@ test("restores the native pending model and changes it through the running agent
+   await f.bridge.shutdown();
+ });
+ 
++test("switches the permission preset during an active turn while model changes still require idle", async () => {
++  let current = "read-only";
++  const executed: string[] = [];
++  const f = fixture({
++    permissionPresets: {
++      names: ["read-only", "workspace-write"],
++      defaultPreset: "read-only",
++      optionOf: (name) => ({ value: name, name }),
++      current: () => current,
++    },
++    commands: {
++      list: () => [],
++      execute: async (_agent, line) => {
++        executed.push(line);
++        if (!line.startsWith("/permission ")) return undefined;
++        current = line.slice("/permission ".length);
++        return { result: { kind: "success", text: `preset ${current}` } };
++      },
++    },
++  });
++  const { sessionId } = await f.bridge.handle("session.open", { cwd: "/tmp" });
++  f.agent.status = "running";
++
++  const configured = await f.bridge.handle("session.configure", {
++    sessionId,
++    permissionPreset: "workspace-write",
++  });
++  assert.equal(configured.permissionPreset, "workspace-write");
++  assert.deepEqual(executed, ["/permission workspace-write"]);
++
++  await assert.rejects(
++    f.bridge.handle("session.configure", {
++      sessionId,
++      model: { provider: "configured", model: "next" },
++    }),
++    /Configuration requires an idle session/,
++  );
++
++  f.agent.status = "idle";
++  await f.bridge.handle("session.configure", {
++    sessionId,
++    model: { provider: "configured", model: "next" },
++  });
++  assert.deepEqual(f.agent.model.current(), { provider: "configured", model: "next" });
++  await f.bridge.shutdown();
++});
++
+ test("slash commands merge registered commands with user-invocable skills", async () => {
+   const executed: string[] = [];
+   const f = fixture({
+diff --git a/server/dsh/service.ts b/server/dsh/service.ts
+index 8cc0013..1bf3204 100644
+--- a/server/dsh/service.ts
++++ b/server/dsh/service.ts
+@@ -1126,8 +1126,6 @@ export class BridgeService {
+       case "session.configure": {
+         const agent = this.agent(params.sessionId);
+         const entry = this.owned.get(String(agent.id))!;
+-        if (agent.status !== "idle")
+-          throw new Error("Configuration requires an idle session");
+         const model =
+           params.model === undefined ? undefined : validateModel(params.model);
+         const preset =
+@@ -1138,6 +1136,10 @@ export class BridgeService {
+           params.permissionPreset === undefined
+             ? undefined
+             : nonempty(params.permissionPreset, "permissionPreset");
++        // Permission presets switch live through DSH's /permission command and
++        // apply to the running turn. Model and agent-preset changes need idle.
++        if (agent.status !== "idle" && (model !== undefined || preset !== undefined))
++          throw new Error("Configuration requires an idle session");
+         if (preset)
+           entry.preset = await this.ctx
+             .get("agentPresets")
+diff --git a/server/generated-bridge.ts b/server/generated-bridge.ts
+index a910b2f..6b01739 100644
+--- a/server/generated-bridge.ts
++++ b/server/generated-bridge.ts
+@@ -1359,11 +1359,11 @@ var BridgeService = class {
+       case "session.configure": {
+         const agent = this.agent(params.sessionId);
+         const entry = this.owned.get(String(agent.id));
+-        if (agent.status !== "idle")
+-          throw new Error("Configuration requires an idle session");
+         const model = params.model === void 0 ? void 0 : validateModel(params.model);
+         const preset = params.preset === void 0 ? void 0 : nonempty(params.preset, "preset");
+         const permissionPreset = params.permissionPreset === void 0 ? void 0 : nonempty(params.permissionPreset, "permissionPreset");
++        if (agent.status !== "idle" && (model !== void 0 || preset !== void 0))
++          throw new Error("Configuration requires an idle session");
+         if (preset)
+           entry.preset = await this.ctx.get("agentPresets").select(agent, preset);
+         if (model) agent.model.select(model);
+diff --git a/server/provider.test.ts b/server/provider.test.ts
+index e0b4ad3..0aaf036 100644
+--- a/server/provider.test.ts
++++ b/server/provider.test.ts
+@@ -162,6 +162,14 @@ class FakeBridge implements DshBridge {
+       }
+       return { kind: "success", text: "Compacted 3 history items.", running: false } as BridgeMethods[Name]["result"];
+     }
++    if (method === "session.configure") {
++      const changes = params as BridgeMethods["session.configure"]["params"];
++      return {
++        model: this.initialized.catalog.defaultModel,
++        preset: changes.preset ?? "default",
++        ...(changes.permissionPreset ? { permissionPreset: changes.permissionPreset } : {}),
++      } as BridgeMethods[Name]["result"];
++    }
+     return {} as BridgeMethods[Name]["result"];
+   }
+ 
+@@ -595,6 +603,59 @@ describe("dsh provider", () => {
+     await connection.close();
+   });
+ 
++  it("applies permission and plan settings while a turn is active, but holds model and mode changes", async () => {
++    const bridge = new FakeBridge(new Set(), false, false);
++    const { connection, events } = await openSession(bridge);
++    await connection.send({
++      type: "session.prompt",
++      sessionId: "paseo-1",
++      prompt: {
++        clientMessageId: "client-running",
++        delivery: "auto",
++        input: { type: "message", content: [{ type: "text", text: "keep working" }] },
++      },
++    });
++    await tick();
++    assert.ok(events.some((event) => event.type === "session.turn" && event.state === "started"));
++
++    await connection.send({
++      type: "session.configure",
++      requestId: "cfg-permissions",
++      sessionId: "paseo-1",
++      changes: { settings: { permissionPreset: "workspace-write", planMode: true } },
++    });
++    await tick();
++    await tick();
++    assert.equal(events.some((event) => event.type === "request.failed"), false);
++    assert.ok(events.some((event) => event.type === "request.completed" && event.requestId === "cfg-permissions"));
++    assert.ok(bridge.calls.some((call) => call.method === "session.command" && (call.params as { name?: string }).name === "plan"));
++    assert.deepEqual(
++      bridge.calls.find((call) => call.method === "session.configure")?.params,
++      { sessionId: "native-new", permissionPreset: "workspace-write" },
++    );
++    const config = events.filter((event) => event.type === "session.config").at(-1);
++    assert.equal(config?.type === "session.config" ? config.config.settings?.find((setting) => setting.id === "permissionPreset")?.value : undefined, "workspace-write");
++    assert.equal(config?.type === "session.config" ? config.config.settings?.find((setting) => setting.id === "planMode")?.value : undefined, true);
++
++    await connection.send({
++      type: "session.configure",
++      requestId: "cfg-mode",
++      sessionId: "paseo-1",
++      changes: { mode: "default" },
++    });
++    await connection.send({
++      type: "session.configure",
++      requestId: "cfg-model",
++      sessionId: "paseo-1",
++      changes: { model: "deepseek/chat" },
++    });
++    await tick();
++    await tick();
++    assert.ok(events.some((event) => event.type === "request.failed" && event.requestId === "cfg-mode"));
++    assert.ok(events.some((event) => event.type === "request.failed" && event.requestId === "cfg-model"));
++    await connection.close();
++  });
++
+   it("follows DSH permission preset changes in the Paseo config", async () => {
+     const bridge = new FakeBridge();
+     const { connection, events } = await openSession(bridge);
+diff --git a/server/provider.ts b/server/provider.ts
+index 74b8f95..13501c9 100644
+--- a/server/provider.ts
++++ b/server/provider.ts
+@@ -1146,11 +1146,18 @@ async function configureSession(
+   state: DispatchState,
+ ): Promise<void> {
+   const session = requireSession(state.sessions, input.sessionId);
+-  if (session.activeTurnId || session.dispatch) {
++  // DSH applies permission presets (via its live /permission command) and plan
++  // mode changes to an active turn. Model and agent-preset changes still wait
++  // for idle so the running turn keeps its route and preset.
++  const modelOrModeChanged =
++    input.changes.model !== undefined ||
++    input.changes.mode !== undefined ||
++    input.changes.thinkingOption !== undefined;
++  if ((session.activeTurnId || session.dispatch) && modelOrModeChanged) {
+     state.emit({
+       type: "request.failed",
+       requestId: input.requestId,
+-      error: { message: "Wait for the active DSH turn before changing configuration" },
++      error: { message: "Wait for the active DSH turn before changing model or mode" },
+     });
+     return;
+   }

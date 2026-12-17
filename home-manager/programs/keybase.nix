@@ -8,10 +8,8 @@
     gpg-agent = {
       enable = true;
       defaultCacheTtl = 3600;
-      defaultCacheTtlSsh = 3600;
       maxCacheTtl = 3600;
-      maxCacheTtlSsh = 3600;
-      enableSshSupport = true;
+      enableSshSupport = false;
       pinentry.package = pkgs.pinentry-qt;
     };
 

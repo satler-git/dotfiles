@@ -6,6 +6,9 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-26.11";
 
+    # Paseo は上流が flake / NixOS module を提供している。
+    paseo.url = "github:getpaseo/paseo/v0.21.5";
+
     # NixOS Modules
     home-manager = {
       url = "github:nix-community/home-manager";

@@ -15,6 +15,7 @@
     ../modules/common/desktop
 
     ../modules/home-manager.nix
+    ../modules/paseo.nix
     ../modules/sops.nix
     ../modules/stylix.nix
     ../modules/xremap.nix

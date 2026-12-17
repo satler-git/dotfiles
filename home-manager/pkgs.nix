@@ -1,6 +1,7 @@
 {
   pkgs,
   lib,
+  inputs,
   ...
 }:
 with pkgs;
@@ -37,6 +38,8 @@ with pkgs;
   dust
 
   elan
+  (callPackage ./pkgs/elyx-cli.nix { })
+  (callPackage ./pkgs/elyx-desktop.nix { })
   evcxr
 
   f2
@@ -96,6 +99,7 @@ with pkgs;
 
   p7zip
   pandoc
+  (inputs.paseo.packages.${pkgs.stdenv.hostPlatform.system}.desktop)
   playerctl
   podman-compose
   prismlauncher

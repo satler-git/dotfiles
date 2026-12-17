@@ -14,6 +14,13 @@ in
       irc_satler = {
         owner = "satler";
       };
+      paseo_password = { };
+    };
+
+    templates.paseoEnv = {
+      content = ''
+        PASEO_PASSWORD=${config.sops.placeholder.paseo_password}
+      '';
     };
 
     templates.sunsetr-geo = {
