@@ -4,6 +4,9 @@ let
 in
 {
   stylix = {
+    # NixOS 側と同じく upstream の release 未更新による警告を抑止する。
+    enableReleaseChecks = false;
+
     enable = true;
 
     image =

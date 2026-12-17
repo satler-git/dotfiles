@@ -56,6 +56,14 @@
     "panic=15"
   ];
 
+  # バッテリー寿命を延ばすため、充電を 80% で止める。
+  # 75% を下回ったら再充電を始める (TLP の ThinkPad 向け既定値)。
+  # thinkpad_acpi の charge_control_*_threshold に TLP が反映する。
+  services.tlp.settings = {
+    START_CHARGE_THRESH_BAT0 = 75;
+    STOP_CHARGE_THRESH_BAT0 = 80;
+  };
+
   home-manager.sharedModules = [
     {
       wayland.windowManager.hyprland.settings = {

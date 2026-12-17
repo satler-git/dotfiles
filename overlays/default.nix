@@ -74,6 +74,38 @@
     });
   };
 
+  # JupyterLab の UI を日本語化するための言語パック。
+  # nixpkgs には未収録なので PyPI の wheel から構築し、Jupyter の Python 環境に同梱する。
+  # 言語パックは jupyterlab.languagepack エントリポイント経由で JupyterLab に認識されるため、
+  # JUPYTER_PATH ではなく Python 環境 (buildEnv の extraLibs) に入れる必要がある。
+  # 本体は jupyter の定義 (pkgs/applications/editors/jupyter/default.nix) と同じ構成。
+  jupyter-ja = final: prev: {
+    jupyter =
+      (prev.python3.buildEnv.override {
+        extraLibs = [
+          prev.python3Packages.notebook
+          (prev.python3Packages.buildPythonPackage rec {
+            pname = "jupyterlab-language-pack-ja-JP";
+            version = "4.5.post3";
+            format = "wheel";
+            src = final.fetchurl {
+              url = "https://files.pythonhosted.org/packages/43/c0/2fc053dc32469bb1b7aadeca9dd311911abb240ebf2506e51d18de257d6b/jupyterlab_language_pack_ja_jp-4.5.post3-py2.py3-none-any.whl";
+              hash = "sha256-8/6dkij3n6WyibsnFWThBrdcIb5554dKZYrSqlCQEpk=";
+            };
+            doCheck = false;
+          })
+        ];
+        makeWrapperArgs = [ "--prefix JUPYTER_PATH : ${prev.jupyter-kernel.create { }}/kernels" ];
+      }).overrideAttrs
+        (_: {
+          pname = "jupyter";
+          inherit (prev.python3Packages.notebook) version;
+          meta = prev.python3Packages.notebook.meta // {
+            mainProgram = "jupyter";
+          };
+        });
+  };
+
   pyrate-limiter = final: prev: {
     python3 = prev.python3.override {
       packageOverrides = pyfinal: pyprev: {

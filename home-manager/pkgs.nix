@@ -123,6 +123,7 @@ with pkgs;
 
   ueberzugpp
   unzip
+  vesktop
 
   # osu-lazer-bin
   rdfind

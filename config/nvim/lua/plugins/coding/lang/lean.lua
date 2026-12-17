@@ -9,7 +9,10 @@ return {
     "nvim-telescope/telescope.nvim", -- for 2 Lean-specific pickers
   },
 
-  opts = {
-    mappings = true,
-  },
+  init = function()
+    ---@type lean.Config
+    vim.g.lean_config = {
+      mappings = true,
+    }
+  end,
 }
