@@ -104,6 +104,7 @@ with pkgs;
   podman-compose
   prismlauncher
   pympress
+  (callPackage ./pkgs/rustxng.nix { })
 
   sage
   scribus
