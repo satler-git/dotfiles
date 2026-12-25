@@ -15,11 +15,23 @@ in
         owner = "satler";
       };
       paseo_password = { };
+      # RustXNG の exaapi エンジン用 Exa API キー。
+      EXA_KEY = {
+        owner = "satler";
+      };
     };
 
     templates.paseoEnv = {
       content = ''
         PASEO_PASSWORD=${config.sops.placeholder.paseo_password}
+      '';
+    };
+
+    # rustxng サービスと、DSH の MCP クライアント用ラッパーが読む。
+    templates.rustxngEnv = {
+      owner = "satler";
+      content = ''
+        EXA_API_KEY=${config.sops.placeholder.EXA_KEY}
       '';
     };
 
