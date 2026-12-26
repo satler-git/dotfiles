@@ -145,13 +145,17 @@ in
         # 自宅サーバーの Attic バイナリキャッシュ (Tailscale 経由)。
         # 到達できない場合でも通常のビルドを止めない。
         extra-substituters = [
-          "https://eta.tail6dec36.ts.net:13443/"
+          "https://atticd.tail6dec36.ts.net/main"
         ];
         extra-trusted-public-keys = [
           "main:36Y3pfnDspyS+UjDobIlusRCTX5lnIraicRSxN6DAIo="
         ];
+        # fallback が効くまで既定では 5 回リトライ + connect-timeout 分待つため、
+        # 到達不能時は短時間で打ち切って通常ビルドへ戻す。
         fallback = true;
-        connect-timeout = 5;
+        connect-timeout = 3;
+        filetransfer-retry-attempts = 1;
+        stalled-download-timeout = 30;
       };
 
       extraOptions = ''
