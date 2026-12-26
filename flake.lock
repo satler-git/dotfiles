@@ -1213,11 +1213,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798207592,
-        "narHash": "sha256-XUSHjDIg6zudLY/na1RY4it/EGtTNQBIIYTM9Gz574g=",
+        "lastModified": 1798270780,
+        "narHash": "sha256-oje5Q6tQld4DTnQ/Py/O4bfa/7mZZ7KoIpcgwlnxjKw=",
         "owner": "satler-git",
         "repo": "yurf",
-        "rev": "b02b6a59f66cee1910d55c0feb26844d629bee29",
+        "rev": "4f610f2f79418083945395332212824664d4c55c",
         "type": "github"
       },
       "original": {

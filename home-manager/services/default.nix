@@ -1,6 +1,7 @@
 {
   imports = [
     # keep-sorted start
+    ./attic.nix
     ./dunst.nix
     ./fcitx5.nix
     ./kdeconnect.nix

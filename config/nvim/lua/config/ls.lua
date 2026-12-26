@@ -32,7 +32,7 @@ vim.lsp.enable({
 
   "yamlls",
   "jsonls",
-  "taplo",
+  "tombi",
 
   "dartls",
   "clangd",

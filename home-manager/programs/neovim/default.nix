@@ -55,7 +55,7 @@ in
         tinymist # For typst
 
         nil
-        taplo # Toml
+        tombi # Toml
         vscode-langservers-extracted
         yaml-language-server
 
@@ -73,6 +73,7 @@ in
         rustfmt
         stylish-haskell
         stylua
+        taplo
         typstyle
 
         # DAP

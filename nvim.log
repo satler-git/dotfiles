@@ -1,1 +1,2 @@
 WRN 2026-12-15T14:38:52.979 ?.3        server_start:197: Failed to start server: read-only file system: /run/user/1000/nvim.3.0
+WRN 2026-12-26T16:41:04.283 ?.8        server_start:197: Failed to start server: read-only file system: /run/user/1000/nvim.8.0

@@ -142,6 +142,16 @@ in
           "numtide.cachix.org-1:2ps1kLBUWjxIneOy1Ik6cQjb41X0iXVXeHigGmycPPE="
           "satler.cachix.org-1:qPh5WfP6bZGq/dGK4DsoYRfZqbDAxPwO9l8v+x+ET04="
         ];
+        # 自宅サーバーの Attic バイナリキャッシュ (Tailscale 経由)。
+        # 到達できない場合でも通常のビルドを止めない。
+        extra-substituters = [
+          "https://eta.tail6dec36.ts.net:13443/"
+        ];
+        extra-trusted-public-keys = [
+          "main:36Y3pfnDspyS+UjDobIlusRCTX5lnIraicRSxN6DAIo="
+        ];
+        fallback = true;
+        connect-timeout = 5;
       };
 
       extraOptions = ''
