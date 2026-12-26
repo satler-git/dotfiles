@@ -99,6 +99,7 @@
       }
 
       [[ ! -r '/home/satler/.opam/opam-init/init.zsh' ]] || source '/home/satler/.opam/opam-init/init.zsh' > /dev/null 2> /dev/null
+      [[ ! -r '/home/satler/.config/op/plugins.sh' ]] || source '/home/satler/.config/op/plugins.sh' > /dev/null 2> /dev/null
     '';
     plugins = [
       {
