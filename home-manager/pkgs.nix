@@ -82,7 +82,7 @@ with pkgs;
   # mindustry-wayland
   maxima
   moonlight-qt
-  mo-viewer
+  # mo-viewer
   mpv
 
   nix-init
@@ -90,10 +90,10 @@ with pkgs;
   nix-update
   nix-your-shell
   nixfmt
-  nomacs
+  # nomacs
   numbat
 
-  onlyoffice-desktopeditors
+  # onlyoffice-desktopeditors
   opam
   (callPackage ./pkgs/open-pencil.nix { })
 
@@ -102,7 +102,7 @@ with pkgs;
   (inputs.paseo.packages.${pkgs.stdenv.hostPlatform.system}.desktop)
   playerctl
   podman-compose
-  prismlauncher
+  # prismlauncher
   pympress
   (callPackage ./pkgs/rustxng.nix { })
 
@@ -117,7 +117,7 @@ with pkgs;
   # teip
   # todoist
   # todoist-electron
-  takusu-cli
+  # takusu-cli
   tirith
   trash-cli
   tre-command
