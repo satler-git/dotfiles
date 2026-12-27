@@ -69,8 +69,7 @@ in
   xdg.configFile."kache/config.toml".source = (pkgs.formats.toml { }).generate "kache-config.toml" {
     cache = {
       # btrfs なのでリストアは reflink になり、実ディスクはほぼ増えない。
-      # sccache で 50G 使っていた頃と同じ上限。
-      local_max_size = "200GiB";
+      local_max_size = "50GiB";
     };
   };
 
