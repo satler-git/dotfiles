@@ -4,8 +4,10 @@
     # keep-sorted start
     # ../modules/apps/dropbox.nix
     ../modules/apps/battery-warn.nix
+    ../modules/apps/beszel-agent.nix
     ../modules/apps/dms-shell.nix
     ../modules/apps/mosh.nix
+    ../modules/apps/nixos-containers.nix
     ../modules/apps/openssh.nix
     ../modules/apps/podman.nix
     ../modules/apps/tailscale.nix
