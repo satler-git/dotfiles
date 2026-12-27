@@ -60,6 +60,14 @@
                       mountpoint = "/.swapvol";
                       swap.swapfile.size = "32G";
                     };
+                    "/steam" = {
+                      mountpoint = "/home/satler/.local/share/Steam";
+                      mountOptions = [ "noatime" ];
+                    };
+                    "/arknights" = {
+                      mountpoint = "/home/satler/Games/arknights";
+                      mountOptions = [ "noatime" ];
+                    };
                   };
                 };
               };
