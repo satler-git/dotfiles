@@ -6,7 +6,6 @@
     ./fcitx5.nix
     ./kdeconnect.nix
     # ./ollama.nix
-    ./rustxng.nix
     ./voxtype-haas.nix
     # keep-sorted end
   ];
